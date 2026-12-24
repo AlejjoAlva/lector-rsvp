@@ -36,12 +36,12 @@ misma columna para que el ojo no tenga que moverse. Público y compartible por e
 ### Motor (`js/motor.js`)
 
 - `tokenizar(texto)` → lista de fichas `{ texto, pausa }`, donde `pausa` es `null`, `"coma"`, `"oracion"`
-  o `"parrafo"`. Separa por espacios; un salto de línea doble marca fin de párrafo. Las palabras de más
-  de 13 letras se parten en trozos con guion.
+  o `"parrafo"`. Separa por espacios; un salto de línea doble marca fin de párrafo. Las palabras no se
+  parten nunca (decisión del usuario tras la primera prueba).
 - `indiceOrp(palabra)` → posición de la letra a resaltar. Se ignora la puntuación inicial y final para
   medir la longitud: 1 → 1.ª, 2–5 → 2.ª, 6–9 → 3.ª, 10–13 → 4.ª, 14+ → 5.ª.
-- `duracion(ficha, ppm)` → milisegundos: base `60000/ppm`, ×1.25 si la palabra tiene 7–9 letras y ×1.5 si
-  tiene 10 o más; se suma una base extra por coma (+0.5), fin de oración (+1) o párrafo (+1.5).
+- `duracion(ficha, ppm)` → milisegundos: base `60000/ppm`, ×1.25 si la palabra tiene 7–9 letras, ×1.5 si
+  tiene 10–13 y ×1.75 si tiene 14 o más; se suma una base extra por coma (+0.5), fin de oración (+1) o párrafo (+1.5).
 - `factorArranque(n)` → las primeras palabras tras pulsar «iniciar» van más lento y aceleran hasta el
   ritmo elegido.
 - `inicioOracion(fichas, i)` / `siguienteOracion(fichas, i)` → saltos por oración.
@@ -56,7 +56,14 @@ misma columna para que el ojo no tenga que moverse. Público y compartible por e
   `Esc` volver al texto. Botones equivalentes para pantallas táctiles.
 - Barra de progreso arrastrable; contador de palabras y tiempo restante.
 - En pausa se muestra la oración completa con la palabra actual resaltada.
-- Tema oscuro; velocidad inicial 300 ppm (rango 100–1000), recordada entre visitas.
+- Tema oscuro; velocidad inicial 400 ppm (rango 100–1000), recordada entre visitas.
+- Palabras vecinas (hasta 8 a cada lado) en la misma línea, con opacidad 0,16 y desvanecidas en los
+  bordes; cada lado es una fila flex para que el recorte ocurra por el borde exterior.
+- Palabras largas siempre enteras: si no caben en su lado, se reduce la letra solo para esa palabra.
+
+### Ajustes tras la primera prueba (2026-12-24)
+
+400 ppm por defecto · no partir palabras · mostrar vecinas tenues · compatibilidad ampliada (sin `.at()`).
 
 ### Pruebas
 

@@ -26,12 +26,19 @@ lectura se guardan solo en tu propio navegador.
   6–9 → 3.ª, 10–13 → 4.ª, 14 o más → 5.ª.
 - **Tiempo por palabra**: `60000 / ppm` milisegundos, ×1,25 para palabras de 7–9 letras y ×1,5 para
   10 o más; pausa extra en comas (+0,5), fin de oración (+1) y fin de párrafo (+1,5).
-- Las palabras de más de 13 caracteres se parten en trozos; las primeras palabras tras iniciar van más
-  lento y aceleran hasta la velocidad elegida.
+- Las palabras se muestran siempre enteras (14 letras o más: ×1,75); si una no cabe, se reduce la letra
+  solo para ella. Las primeras palabras tras iniciar van más lento y aceleran hasta la velocidad elegida.
+- Las palabras anteriores y siguientes se ven en la misma línea, muy tenues, para dar contexto.
+- Velocidad inicial: 400 palabras por minuto (rango 100–1000).
 - Al pausar se muestra la oración completa, para recuperar el contexto.
 
 La investigación sugiere que la comprensión se mantiene razonablemente hasta unas 300–350 palabras por
 minuto y cae por encima; conviene subir poco a poco y pausar cuando se pierda el hilo.
+
+## Compatibilidad
+
+HTML, CSS y JavaScript estándar: Chrome, Edge, Brave, Opera, Firefox y Safari (escritorio y celular) de
+los últimos años. Probado a fondo en el motor de Chromium.
 
 ## Desarrollo
 
@@ -53,7 +60,7 @@ npm run servir    # sirve el sitio en http://localhost:8080
 
 ## Hoja de ruta
 
-1. ✅ Motor lector: pegar texto y leer.
+1. ✅ Motor lector: pegar texto y leer (con ajustes: 400 ppm, palabras enteras, vecinas tenues).
 2. Archivos `.txt` y `.md`, recordando dónde quedaste.
 3. PDF, DOCX y EPUB en el navegador.
 4. Leer las respuestas de Claude Code.

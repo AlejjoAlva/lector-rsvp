@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   tokenizar, indiceOrp, duracion, factorArranque,
-  inicioOracion, siguienteOracion, tiempoRestante, partirPalabra,
+  inicioOracion, siguienteOracion, tiempoRestante,
 } from '../js/motor.js';
 
 test('indiceOrp sigue la tabla por longitud', () => {
@@ -38,20 +38,10 @@ test('tokenizar de texto vacío devuelve lista vacía', () => {
   assert.deepEqual(tokenizar('   \n  '), []);
 });
 
-test('partirPalabra corta las palabras de más de 13 letras', () => {
-  assert.deepEqual(partirPalabra('casa'), ['casa']);
-  const trozos = partirPalabra('electroencefalografista');
-  assert.ok(trozos.length >= 2);
-  assert.ok(trozos.every(t => t.replace(/-$/, '').length <= 13));
-  assert.equal(trozos.map(t => t.replace(/-$/, '')).join(''), 'electroencefalografista');
-  assert.ok(trozos.slice(0, -1).every(t => t.endsWith('-')));
-});
-
-test('tokenizar aplica la partición y la pausa queda en el último trozo', () => {
-  const f = tokenizar('electroencefalografista.');
-  assert.ok(f.length >= 2);
-  assert.equal(f.at(-1).pausa, 'oracion');
-  assert.ok(f.slice(0, -1).every(x => x.pausa === null));
+test('tokenizar nunca parte las palabras largas', () => {
+  const f = tokenizar('electroencefalografista reconocimiento.');
+  assert.deepEqual(f.map(x => x.texto), ['electroencefalografista', 'reconocimiento.']);
+  assert.deepEqual(f.map(x => x.pausa), [null, 'oracion']);
 });
 
 test('duracion: base, palabras largas y pausas', () => {
@@ -59,6 +49,7 @@ test('duracion: base, palabras largas y pausas', () => {
   assert.equal(duracion({ texto: 'casa', pausa: null }, 300), base);
   assert.equal(duracion({ texto: 'lectura', pausa: null }, 300), base * 1.25);
   assert.equal(duracion({ texto: 'comprensión', pausa: null }, 300), base * 1.5);
+  assert.equal(duracion({ texto: 'reconocimiento', pausa: null }, 300), base * 1.75); // 14+ letras
   assert.equal(duracion({ texto: 'casa,', pausa: 'coma' }, 300), base * 1.5);
   assert.equal(duracion({ texto: 'casa.', pausa: 'oracion' }, 300), base * 2);
   assert.equal(duracion({ texto: 'casa', pausa: 'parrafo' }, 300), base * 2.5);

@@ -16,6 +16,8 @@
     <button id="btn-texto" class="secundario" type="button" hidden>Cambiar texto</button>
   </header>
 
+  <noscript><p class="aviso">Este lector necesita JavaScript activado en el navegador.</p></noscript>
+
   <main>
     <section id="editor" class="editor" aria-label="Texto a leer">
       <label for="entrada">Pega aquí el texto que quieres leer</label>
@@ -51,8 +53,8 @@
 
       <div class="velocidad">
         <button type="button" data-accion="lento" class="secundario" title="Más lento (↓)" aria-label="Más lento">−</button>
-        <label><output id="ppm-valor">300</output> palabras por minuto
-          <input id="ppm" type="range" min="100" max="1000" step="25" value="300">
+        <label><output id="ppm-valor">400</output> palabras por minuto
+          <input id="ppm" type="range" min="100" max="1000" step="25" value="400">
         </label>
         <button type="button" data-accion="rapido" class="secundario" title="Más rápido (↑)" aria-label="Más rápido">+</button>
       </div>

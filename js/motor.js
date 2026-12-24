@@ -3,7 +3,6 @@
 
 const ES_LETRA = /[\p{L}\p{N}]/u;
 const CIERRES = /[»"”'’)\]}]+$/u;
-const LARGO_MAXIMO = 13;
 
 /** Posición de la primera y la última letra o número de la palabra (sin puntuación). */
 function nucleo(palabra) {
@@ -34,21 +33,10 @@ export function indiceOrp(palabra) {
 /** Tipo de pausa que pide la puntuación final de una palabra. */
 function pausaDe(palabra) {
   const sinCierres = palabra.replace(CIERRES, '');
-  const ultimo = sinCierres.at(-1);
+  const ultimo = sinCierres[sinCierres.length - 1];
   if (ultimo && '.?!…'.includes(ultimo)) return 'oracion';
   if (ultimo && ',;:'.includes(ultimo)) return 'coma';
   return null;
-}
-
-/** Parte palabras de más de 13 caracteres en trozos parejos; todos menos el último llevan guion. */
-export function partirPalabra(palabra) {
-  const letras = [...palabra];
-  if (letras.length <= LARGO_MAXIMO) return [palabra];
-  const partes = Math.ceil(letras.length / (LARGO_MAXIMO - 1));
-  const tam = Math.ceil(letras.length / partes);
-  const trozos = [];
-  for (let i = 0; i < letras.length; i += tam) trozos.push(letras.slice(i, i + tam).join(''));
-  return trozos.map((t, i) => (i < trozos.length - 1 ? t + '-' : t));
 }
 
 /**
@@ -62,15 +50,11 @@ export function tokenizar(texto) {
   for (const parrafo of parrafos) {
     const palabras = parrafo.split(/\s+/).filter(Boolean);
     if (palabras.length === 0) continue;
-    for (const palabra of palabras) {
-      const pausa = pausaDe(palabra);
-      const trozos = partirPalabra(palabra);
-      trozos.forEach((t, i) => fichas.push({ texto: t, pausa: i === trozos.length - 1 ? pausa : null }));
-    }
-    fichas.at(-1).pausa = 'parrafo';
+    for (const palabra of palabras) fichas.push({ texto: palabra, pausa: pausaDe(palabra) });
+    fichas[fichas.length - 1].pausa = 'parrafo';
   }
   if (fichas.length) {
-    const ultima = fichas.at(-1);
+    const ultima = fichas[fichas.length - 1];
     // El último párrafo no abre otro: su cierre es un fin de oración, salvo que ya tenga coma.
     ultima.pausa = pausaDe(ultima.texto) ?? 'oracion';
   }
@@ -82,8 +66,8 @@ const EXTRA_PAUSA = { coma: 0.5, oracion: 1, parrafo: 1.5 };
 /** Milisegundos que se muestra una ficha a una velocidad dada (palabras por minuto). */
 export function duracion(ficha, ppm) {
   const base = 60000 / ppm;
-  const { largo } = nucleo(ficha.texto.replace(/-$/, ''));
-  let factor = largo >= 10 ? 1.5 : largo >= 7 ? 1.25 : 1;
+  const { largo } = nucleo(ficha.texto);
+  let factor = largo >= 14 ? 1.75 : largo >= 10 ? 1.5 : largo >= 7 ? 1.25 : 1;
   factor += EXTRA_PAUSA[ficha.pausa] ?? 0;
   return base * factor;
 }

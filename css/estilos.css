@@ -99,15 +99,37 @@ button.secundario { background: transparent; color: var(--texto); border-color: 
 .guia.abajo .muesca { align-self: end; }
 
 .palabra {
-  font-size: clamp(2.2rem, 7vw, 4.2rem);
+  position: relative;
+  font-size: calc(clamp(2.2rem, 7vw, 4.2rem) * var(--escala, 1));
   font-weight: 500;
   line-height: 1.35;
   white-space: pre;
   padding: .35rem 0;
 }
-.palabra .antes { text-align: right; }
+/* Cada lado es una fila flexible pegada a la letra foco: si el contenido no cabe, se recorta por el
+   borde exterior (con text-align el navegador recortaría junto a la letra foco). */
+.palabra .antes, .palabra .despues { display: flex; overflow: hidden; }
+.palabra .antes { justify-content: flex-end; }
+.palabra .despues { justify-content: flex-start; }
+.palabra .antes > span, .palabra .despues > span { flex-shrink: 0; }
 .palabra .foco { color: var(--foco); }
-.palabra .despues { text-align: left; }
+
+/* Palabras anteriores y siguientes: muy tenues, para dar contexto sin competir con la palabra actual. */
+.palabra .vecinas { opacity: .16; }
+.palabra .antes .vecinas { margin-right: .3em; }
+.palabra .despues .vecinas { margin-left: .3em; }
+
+/* Desvanecido en los bordes, para que las vecinas recortadas no terminen en seco. */
+.palabra::before, .palabra::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  pointer-events: none;
+}
+.palabra::before { left: 0; background: linear-gradient(to right, var(--fondo), transparent); }
+.palabra::after { right: 0; background: linear-gradient(to left, var(--fondo), transparent); }
 
 /* La muesca de la guía debe quedar centrada sobre la letra foco: ambas comparten la columna central,
    pero la guía no tiene letra, así que se le da el mismo ancho mínimo que una letra media. */
@@ -151,3 +173,5 @@ kbd {
   .lector { padding-top: 2vh; }
   .atajos { display: none; }
 }
+
+.aviso { max-width: 960px; margin: 1rem auto; padding: 0 1.25rem; color: var(--foco); }

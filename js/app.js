@@ -20,14 +20,14 @@ const ui = {
   btnLeer: $('#btn-leer'), btnTexto: $('#btn-texto'), visor: $('#visor'),
   antes: $('#palabra .antes'), foco: $('#palabra .foco'), despues: $('#palabra .despues'),
   contexto: $('#contexto'), progreso: $('#progreso'), estado: $('#estado'),
-  btnPlay: $('#btn-play'), ppm: $('#ppm'), ppmValor: $('#ppm-valor'),
+  palabra: $('#palabra'), btnPlay: $('#btn-play'), ppm: $('#ppm'), ppmValor: $('#ppm-valor'),
 };
 
 const estado = {
   fichas: [],
   i: 0,
   reproduciendo: false,
-  ppm: leerNumero(CLAVE_PPM, 300),
+  ppm: leerNumero(CLAVE_PPM, 400),
   temporizador: null,
   desdeInicio: 0, // palabras mostradas desde que se pulsó «iniciar» (para el arranque gradual)
 };
@@ -39,14 +39,41 @@ function leerNumero(clave, porDefecto) {
 
 // ---------- Pintar ----------
 
+const VECINAS = 8; // palabras tenues a cada lado; lo que no cabe en la ventana se recorta
+
+/** Span de texto tenue con las palabras vecinas (decorativo: los lectores de pantalla lo ignoran). */
+function vecinas(desde, hasta, lado) {
+  const textos = estado.fichas.slice(Math.max(0, desde), Math.max(0, hasta)).map(f => f.texto).join(' ');
+  const span = document.createElement('span');
+  span.className = 'vecinas';
+  span.setAttribute('aria-hidden', 'true');
+  span.textContent = textos ? (lado === 'antes' ? textos + ' ' : ' ' + textos) : '';
+  return span;
+}
+
 function pintarPalabra() {
   const ficha = estado.fichas[estado.i];
   if (!ficha) return;
   const letras = [...ficha.texto];
   const k = indiceOrp(ficha.texto);
-  ui.antes.textContent = letras.slice(0, k).join('');
+  const propiaAntes = Object.assign(document.createElement('span'), { textContent: letras.slice(0, k).join('') });
+  const propiaDespues = Object.assign(document.createElement('span'), { textContent: letras.slice(k + 1).join('') });
+  ui.antes.replaceChildren(vecinas(estado.i - VECINAS, estado.i, 'antes'), propiaAntes);
   ui.foco.textContent = letras[k] ?? '';
-  ui.despues.textContent = letras.slice(k + 1).join('');
+  ui.despues.replaceChildren(propiaDespues, vecinas(estado.i + 1, estado.i + 1 + VECINAS, 'despues'));
+  ajustarTamano(propiaAntes, propiaDespues);
+}
+
+/** Las palabras se muestran siempre enteras: si una no cabe en su lado, se reduce la letra solo para ella. */
+function ajustarTamano(propiaAntes, propiaDespues) {
+  ui.palabra.style.setProperty('--escala', 1);
+  const margen = 0.85; // deja libre el borde, donde las vecinas se desvanecen
+  const escala = Math.min(
+    1,
+    (ui.antes.clientWidth * margen) / (propiaAntes.offsetWidth || 1),
+    (ui.despues.clientWidth * margen) / (propiaDespues.offsetWidth || 1),
+  );
+  if (escala < 1) ui.palabra.style.setProperty('--escala', escala.toFixed(3));
 }
 
 function pintarEstado() {
@@ -69,11 +96,9 @@ function pintarContexto() {
   const fin = siguienteOracion(estado.fichas, estado.i);
   const hasta = fin > ini ? fin : estado.fichas.length;
   for (let k = ini; k < hasta; k++) {
-    const texto = estado.fichas[k].texto.replace(/-$/, '');
+    const texto = estado.fichas[k].texto;
     const nodo = k === estado.i ? Object.assign(document.createElement('mark'), { textContent: texto }) : document.createTextNode(texto);
-    ui.contexto.append(nodo);
-    // Los trozos de una palabra partida se unen sin espacio.
-    if (!estado.fichas[k].texto.endsWith('-')) ui.contexto.append(' ');
+    ui.contexto.append(nodo, ' ');
   }
 }
 
