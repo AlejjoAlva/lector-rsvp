@@ -1,0 +1,153 @@
+:root {
+  --fondo: #121214;
+  --superficie: #1c1c20;
+  --borde: #2e2e35;
+  --texto: #ececef;
+  --tenue: #8d8d98;
+  --foco: #ff4d4f;
+  --acento: #e9e9ee;
+  --radio: 10px;
+  --letra: "Ubuntu", "Cantarell", "Inter", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--letra);
+  line-height: 1.5;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2rem;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 0;
+}
+
+h1 { font-size: 1.05rem; font-weight: 600; letter-spacing: .02em; margin: 0; }
+h1::first-letter { color: var(--foco); }
+
+.tenue { color: var(--tenue); }
+[hidden] { display: none !important; }
+
+button {
+  font: inherit;
+  color: var(--fondo);
+  background: var(--acento);
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  padding: .55rem 1.1rem;
+  cursor: pointer;
+  min-width: 2.75rem;
+}
+button:hover { filter: brightness(.9); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+button.secundario { background: transparent; color: var(--texto); border-color: var(--borde); }
+
+/* ---------- Editor ---------- */
+
+.editor { display: flex; flex-direction: column; gap: .6rem; }
+.editor label { font-weight: 600; }
+.editor textarea {
+  min-height: 55vh;
+  resize: vertical;
+  padding: 1rem;
+  background: var(--superficie);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  font: 1rem/1.6 var(--letra);
+}
+.acciones { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.nota { font-size: .85rem; margin: 0; }
+
+/* ---------- Visor ---------- */
+
+.lector { display: flex; flex-direction: column; gap: 1.1rem; padding-top: 6vh; }
+
+.visor {
+  /* Columnas fijas: antes | letra foco | después. La letra foco cae siempre en la misma columna. */
+  --columnas: minmax(0, 2fr) auto minmax(0, 3fr);
+  user-select: none;
+  cursor: pointer;
+  padding: 1.25rem 0;
+}
+
+.guia, .palabra { display: grid; grid-template-columns: var(--columnas); }
+.guia { height: 14px; }
+.guia.arriba { border-top: 1px solid var(--borde); }
+.guia.abajo { border-bottom: 1px solid var(--borde); align-items: end; }
+.guia .muesca { width: 2px; height: 12px; background: var(--tenue); justify-self: center; }
+.guia.abajo .muesca { align-self: end; }
+
+.palabra {
+  font-size: clamp(2.2rem, 7vw, 4.2rem);
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: pre;
+  padding: .35rem 0;
+}
+.palabra .antes { text-align: right; }
+.palabra .foco { color: var(--foco); }
+.palabra .despues { text-align: left; }
+
+/* La muesca de la guía debe quedar centrada sobre la letra foco: ambas comparten la columna central,
+   pero la guía no tiene letra, así que se le da el mismo ancho mínimo que una letra media. */
+.guia .muesca { margin: 0 .25em; font-size: clamp(2.2rem, 7vw, 4.2rem); }
+
+.contexto {
+  min-height: 3.2em;
+  margin: 0;
+  text-align: center;
+  color: var(--tenue);
+  font-size: 1.05rem;
+}
+.contexto mark { background: none; color: var(--texto); font-weight: 600; text-decoration: underline var(--foco) 2px; text-underline-offset: 4px; }
+
+.progreso { width: 100%; accent-color: var(--foco); }
+.estado { text-align: center; margin: -.5rem 0 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+
+.controles { display: flex; justify-content: center; gap: .6rem; }
+.controles button { background: var(--superficie); color: var(--texto); border-color: var(--borde); }
+.controles .play { background: var(--acento); color: var(--fondo); min-width: 4rem; }
+
+.velocidad { display: flex; justify-content: center; align-items: center; gap: .9rem; }
+.velocidad label { display: flex; flex-direction: column; align-items: center; font-size: .9rem; color: var(--tenue); }
+.velocidad output { color: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; }
+.velocidad input { width: min(320px, 60vw); accent-color: var(--foco); }
+
+.atajos { text-align: center; font-size: .8rem; }
+kbd {
+  font: .75rem var(--letra);
+  border: 1px solid var(--borde);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 .35em;
+  margin: 0 .1em;
+}
+
+.pie { text-align: center; padding: 1rem; font-size: .8rem; }
+.pie a { color: inherit; }
+
+@media (max-width: 600px) {
+  .lector { padding-top: 2vh; }
+  .atajos { display: none; }
+}

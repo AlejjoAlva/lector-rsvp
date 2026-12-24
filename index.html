@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lector RSVP</title>
+  <meta name="description" content="Lectura rápida palabra por palabra con punto óptimo de reconocimiento. Todo ocurre en tu navegador.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="barra">
+    <h1>Lector RSVP</h1>
+    <button id="btn-texto" class="secundario" type="button" hidden>Cambiar texto</button>
+  </header>
+
+  <main>
+    <section id="editor" class="editor" aria-label="Texto a leer">
+      <label for="entrada">Pega aquí el texto que quieres leer</label>
+      <textarea id="entrada" spellcheck="false"></textarea>
+      <div class="acciones">
+        <span id="conteo" class="tenue"></span>
+        <button id="btn-leer" type="button">Leer</button>
+      </div>
+      <p class="tenue nota">El texto no sale de tu navegador: no se envía a ningún servidor.</p>
+    </section>
+
+    <section id="lector" class="lector" aria-label="Lector" hidden>
+      <div id="visor" class="visor" title="Toca para iniciar o pausar">
+        <div class="guia arriba"><span></span><span class="muesca"></span><span></span></div>
+        <div id="palabra" class="palabra" aria-live="off">
+          <span class="antes"></span><span class="foco"></span><span class="despues"></span>
+        </div>
+        <div class="guia abajo"><span></span><span class="muesca"></span><span></span></div>
+      </div>
+
+      <p id="contexto" class="contexto" aria-live="polite"></p>
+
+      <input id="progreso" class="progreso" type="range" min="0" max="0" value="0" aria-label="Posición en el texto">
+      <p id="estado" class="estado tenue"></p>
+
+      <div class="controles">
+        <button type="button" data-accion="oracion-atras" title="Oración anterior (Shift + ←)" aria-label="Oración anterior">⏮</button>
+        <button type="button" data-accion="atras" title="Palabra anterior (←)" aria-label="Palabra anterior">‹</button>
+        <button type="button" data-accion="alternar" id="btn-play" class="play" title="Iniciar o pausar (Espacio)" aria-label="Iniciar">▶</button>
+        <button type="button" data-accion="adelante" title="Palabra siguiente (→)" aria-label="Palabra siguiente">›</button>
+        <button type="button" data-accion="oracion-adelante" title="Oración siguiente (Shift + →)" aria-label="Oración siguiente">⏭</button>
+      </div>
+
+      <div class="velocidad">
+        <button type="button" data-accion="lento" class="secundario" title="Más lento (↓)" aria-label="Más lento">−</button>
+        <label><output id="ppm-valor">300</output> palabras por minuto
+          <input id="ppm" type="range" min="100" max="1000" step="25" value="300">
+        </label>
+        <button type="button" data-accion="rapido" class="secundario" title="Más rápido (↑)" aria-label="Más rápido">+</button>
+      </div>
+
+      <p class="atajos tenue">
+        <kbd>Espacio</kbd> iniciar/pausar · <kbd>←</kbd><kbd>→</kbd> palabra ·
+        <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> oración · <kbd>↑</kbd><kbd>↓</kbd> velocidad ·
+        <kbd>Esc</kbd> volver al texto
+      </p>
+    </section>
+  </main>
+
+  <footer class="pie tenue">
+    <a href="https://github.com/AlejjoAlva/lector-rsvp">Código en GitHub</a>
+  </footer>
+</body>
+</html>

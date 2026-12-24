@@ -1,0 +1,11 @@
+{
+  "name": "lector-rsvp",
+  "private": true,
+  "type": "module",
+  "description": "Lector de lectura rápida (RSVP + ORP) que funciona en el navegador",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "servir": "python3 -m http.server 8080"
+  },
+  "license": "MIT"
+}
